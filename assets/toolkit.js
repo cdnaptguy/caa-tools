@@ -102,9 +102,10 @@ function tool(cfg){
     track("tool_share_link",base);
   });
 
-  var timer=null;
+  var timer=null,engaged=false;
   function update(changedKey){
     if(render())writeHash();
+    if(changedKey&&!engaged){engaged=true;track("tool_engaged",Object.assign({field:changedKey},base))}
     if(changedKey){clearTimeout(timer);timer=setTimeout(function(){track("tool_inputs_changed",Object.assign({field:changedKey},base))},1500)}
   }
   function nums(){var o={};fields.forEach(function(f){o[f.k]=f.type==="select"?v[f.k]:num(v[f.k])});return o}

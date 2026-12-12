@@ -328,7 +328,7 @@ const $=s=>document.querySelector(s);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const colorOf=f=>css(SERIES[(f.color??0)%SERIES.length]);
 const track=(n,p)=>{try{window.gtag&&window.gtag("event",n,Object.assign({tool:"financing_comparator"},p||{}))}catch(e){}};
-let inputTimer=null;const trackInputs=k=>{clearTimeout(inputTimer);inputTimer=setTimeout(()=>track("deal_inputs_changed",{field:k}),1500)};
+let inputTimer=null,engaged=false;const trackInputs=k=>{if(!engaged){engaged=true;track("tool_engaged",{field:k})}clearTimeout(inputTimer);inputTimer=setTimeout(()=>track("deal_inputs_changed",{field:k}),1500)};
 
 /* ---- formatting ---- */
 const money=v=>v==null||!isFinite(v)?"–":(v<0?"-$":"$")+Math.round(Math.abs(v)).toLocaleString("en-CA");
@@ -578,7 +578,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",render);
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
-fillDeal(); render();
+fillDeal(); render(); track("tool_view");
 window.__caa={run,premiumRate,annualDSper$,balance,formats:()=>formats,deal:()=>deal};
 })();
 </script>
