@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4LN55ZWS42"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4LN55ZWS42');</script>
+<title>Prairie Rent Explorer | CAA Tools</title>
+<meta name="description" content="CMHC rent and vacancy history since 2010 for eight Alberta and Saskatchewan centres, with your own suite mix, projections to 2031 and an MLI Select affordability check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141b18);--ink:light-dark(#1d2420,#eef0ec);--ink2:light-dark(#55605a,#a9b3ad);
+--green:#36453D;--band:light-dark(#36453D,#1f2a25);--bandink:#ffffff;--bandink2:light-dark(#d9dfd9,#b9c4bd);
+--gold:light-dark(#B0781C,#E39B2E);--tan:light-dark(#AD9178,#8f7a66);--peach:light-dark(#F2EBE0,#232c27);
+--hist:light-dark(#36453D,#A9C4B3);--ctx:light-dark(#b9a894,#6f6355);--rule:light-dark(#d8cfc4,#36413b);--grid:light-dark(#eee8df,#26302b);
+--field:light-dark(#ffffff,#1a2320);--aff:light-dark(#7d6550,#cdb59c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Roboto Slab",Georgia,serif;font-weight:700;margin:0}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.08;max-width:24ch}
+h2{font-size:clamp(20px,2.2vw,26px);line-height:1.15;margin-bottom:6px}
+h3{font-size:17px;font-weight:500;margin-bottom:4px}
+a{color:var(--gold)}
+.band{padding-block:clamp(24px,3.6vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.top{background:var(--band);color:var(--bandink)}
+.top .kick{color:var(--bandink2);font-size:15px;margin:0 0 10px}
+.top .sub{color:var(--bandink2);margin:12px 0 0;max-width:68ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:24px;align-items:end}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--bandink2)}
+select,input[type=number]{font:16px Roboto,Helvetica,Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:0;background:var(--field);color:var(--ink)}
+.top select{border-color:transparent;min-width:220px}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;margin-top:28px;border-top:1px solid rgba(255,255,255,.25)}
+.fig{padding:14px 18px 4px 0}
+.fig b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Roboto Slab",Georgia,serif;color:#fff}
+.fig span{font-size:14px;color:var(--bandink2)}
+.fig .gold{color:#e9b45a}
+main .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){main .grid{grid-template-columns:minmax(0,1fr)}}
+.panel h2{border-bottom:3px solid var(--gold);padding-bottom:6px;margin-bottom:12px}
+.note{font-size:14px;color:var(--ink2);margin:6px 0 0}
+.warn{font-size:14px;margin:8px 0 0;padding:8px 10px;background:var(--peach);border-left:3px solid var(--gold)}
+.warn:empty{display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--ink2);font-size:14px}
+.mix input,.as input{width:100%;max-width:96px;text-align:right}
+.mix td,.as td{padding:4px 6px}
+.tag{display:inline-block;font-size:13px;padding:1px 6px;border:1px solid var(--rule);color:var(--ink2);white-space:nowrap}
+.tag.y{border-color:var(--gold);color:var(--gold);font-weight:500}
+.tag.s{border-style:dashed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:500 15px Roboto,Helvetica,Arial,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--green);background:var(--bg);color:var(--ink);border-radius:0;cursor:pointer}
+:root[data-theme=dark] button{border-color:var(--hist)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button{border-color:var(--hist)}}
+button.p{background:var(--green);color:#fff;border-color:var(--green)}
+.row input{max-width:90px}
+.chart{position:relative;margin-bottom:28px}
+.chart svg{display:block;width:100%;height:300px;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin:6px 0 4px}
+.leg i{display:inline-block;width:22px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);padding:8px 10px;font-size:14px;min-width:170px;display:none;z-index:2}
+.tip .yr{font-weight:500;margin-bottom:2px}
+.tip div.r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip div.r em{font-style:normal;color:var(--ink2)}
+.tip div.r b{font-variant-numeric:tabular-nums}
+.tip i{display:inline-block;width:14px;border-top:2.5px solid;margin-right:6px;vertical-align:middle}
+.scroll{overflow-x:auto}
+details{margin-top:10px;border-top:1px solid var(--rule);padding-top:10px}
+summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+.src{background:var(--peach)}
+.src ol{padding-left:20px;max-width:90ch}
+.src li{margin-bottom:8px}
+footer{font-size:14px;color:var(--ink2)}
+.out td:first-child{white-space:nowrap}
+.out tr.p td{color:var(--ink)}
+.out tr.h td{color:var(--ink2)}
+.hist-n{font-size:14px;color:var(--ink2);margin:0 0 4px}
+.aff td.u{color:var(--hist);font-weight:500}.aff td.o{color:var(--ink2)}
+.tiers td.y{font-weight:500}
+.affnum{font:700 clamp(24px,3vw,32px)/1.1 "Roboto Slab",Georgia,serif;color:var(--aff);margin:8px 0 2px}
+@media(max-width:600px){table{font-size:13px}.chart svg{height:240px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="assets/navigation.css">
+<style>.crumbs{--ink-3:var(--ink2);--ink-2:var(--ink2);--gold-text:var(--gold)}.crumbs .breadcrumbs{margin:0;padding:12px 0}.crumbs.band{padding-block:0}</style>
+</head>
+<body>
+<div class="crumbs band"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="https://www.canadianapartmentadvisors.com/">CAA</a></li><li><a href="index.html">Tools</a></li><li><a href="index.html#investor-tools">Investor Tools</a></li><li aria-current="page">Prairie Rent Explorer</li></ol></nav></div></div>
+<header class="top band">
+<div class="wrap">
+<p class="kick">Canadian Apartment Advisors · Rental market explorer</p>
+<h1 id="hl">Rents and vacancy for your market</h1>
+<p class="sub" id="sub">Average monthly rent for your suite mix, from CMHC's October Rental Market Survey.</p>
+<div class="ctl">
+<label for="mkt">Market<select id="mkt"></select></label>
+<label for="ast">Building type<select id="ast"></select></label>
+</div>
+<div class="figs">
+<div class="fig"><b id="f1">–</b><span id="f1l">2025 average rent, your mix (CMHC)</span></div>
+<div class="fig"><b id="f2">–</b><span id="f2l">Average yearly change, 2015 to 2025</span></div>
+<div class="fig"><b id="f3">–</b><span id="f3l">2026 vacancy (CMHC)</span></div>
+<div class="fig"><b id="f4" class="gold">–</b><span id="f4l">2031 effective rent revenue, your projection</span></div>
+</div>
+</div>
+</header>
+
+<main class="band">
+<div class="wrap grid">
+<aside>
+<section class="panel mix">
+<h2>Your building</h2>
+<p class="note">Enter how many suites of each type. Rents are optional: leave them blank to use the CMHC market average.</p>
+<table>
+<thead><tr><th>Suite type</th><th>Suites</th><th>Your rent now</th></tr></thead>
+<tbody id="mixb"></tbody>
+<tfoot><tr><td><b>Total</b></td><td id="ntot">0</td><td></td></tr></tfoot>
+</table>
+<p class="note" id="mixnote">The starting mix of 2 bachelor, 10 one-bed, 10 two-bed and 2 three-bed suites is a SAMPLE. Change it to match your building.</p>
+<p class="warn" id="mixwarn"></p>
+</section>
+
+<section class="panel as" style="margin-top:32px">
+<h2>Your assumptions</h2>
+<p class="note">Each year's rent change and vacancy. The tag says whose number it is. Anything you type becomes yours.</p>
+<table>
+<thead><tr><th>Year</th><th>Rent change %</th><th>Vacancy %</th></tr></thead>
+<tbody id="asb"></tbody>
+</table>
+<div class="row">
+<label for="allr" class="note" style="margin:0">Every year, rent change</label>
+<input type="number" id="allr" step="0.1" value="2.0" inputmode="decimal">
+<button id="allrb">Apply</button>
+</div>
+<div class="row">
+<label for="allv" class="note" style="margin:0">Every year, vacancy</label>
+<input type="number" id="allv" step="0.1" value="5.0" inputmode="decimal">
+<button id="allvb">Apply</button>
+</div>
+<div class="row"><button class="p" id="reset">Reset to published and sample defaults</button></div>
+<p class="note">Tags: <span class="tag">CMHC 2026</span> survey result, <span class="tag">CMHC forecast</span> July 2026 outlook, <span class="tag">From CMHC forecast</span> worked out from it, <span class="tag">Rentals.ca</span> asking rents, <span class="tag s">SAMPLE</span> a placeholder, not a published figure, <span class="tag y">Yours</span> your number.</p>
+</section>
+
+<section class="panel as" style="margin-top:32px" id="mlip">
+<h2>MLI Select commitment</h2>
+<p class="note">Pick a commitment to see it in your projection. Your cheapest suites are held at or under the affordable line from 2026 and rise only by the affordable increase below. Your other suites keep your rent change.</p>
+<label for="tier" class="note" style="display:block;margin-top:10px">Commitment</label>
+<select id="tier" style="width:100%">
+<option value="">None, all suites at market</option>
+<option value="e40">Existing building, 40% of units (50 points)</option>
+<option value="e60">Existing building, 60% of units (70 points)</option>
+<option value="e80">Existing building, 80% of units (100 points)</option>
+<option value="n10">New construction, 10% of units (50 points)</option>
+<option value="n15">New construction, 15% of units (70 points)</option>
+<option value="n25">New construction, 25% of units (100 points)</option>
+</select>
+<div class="row">
+<label for="affg" class="note" style="margin:0">Affordable suites, rent increase % a year</label>
+<input type="number" id="affg" step="0.1" inputmode="decimal">
+<span class="tag" id="affgt"></span>
+</div>
+<div class="row"><label class="note" style="margin:0;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aff27" style="width:20px;height:20px"> Use CMHC's permitted 2027 increase for 2027 (<span id="cpi27"></span>)</label></div>
+<p class="note" id="affgn"></p>
+<p class="warn" id="affgw"></p>
+</section>
+</aside>
+
+<div>
+<section>
+<h2 id="rh">Average rent per suite</h2>
+<p class="hist-n" id="rn">Monthly rent, your suite mix. History is CMHC; the dashed line follows the defaults; gold is your projection; the dotted line is CMHC's MLI Select affordable rent for this centre.</p>
+<div class="leg" id="rleg"></div>
+<div class="chart" id="rc"><svg id="rsvg" role="img" aria-label="Average rent chart"></svg><div class="tip"></div></div>
+</section>
+<section>
+<h2 id="vh">Vacancy rate</h2>
+<p class="hist-n" id="vn">Purpose-built rental vacancy, whole market (CMHC does not split it by suite type in this table).</p>
+<div class="leg" id="vleg"></div>
+<div class="chart" id="vc"><svg id="vsvg" role="img" aria-label="Vacancy rate chart"></svg><div class="tip"></div></div>
+</section>
+<section>
+<h2>Your projection, year by year</h2>
+<p class="hist-n">Effective rent revenue is rent × 12 × suites, less vacancy. It leaves out parking, laundry, other income and incentives.</p>
+<div class="scroll"><table class="out"><thead><tr><th>Year</th><th>Avg rent / suite</th><th>Vacancy</th><th>Effective rent revenue / yr</th><th>vs 2025</th></tr></thead><tbody id="outb"></tbody></table></div>
+<p class="warn" id="mlio"></p>
+<details>
+<summary>Table view of the history</summary>
+<div class="scroll"><table id="htab"></table></div>
+</details>
+</section>
+<section id="mli">
+<h2>MLI Select affordability check</h2>
+<p class="hist-n" id="affsrc"></p>
+<p class="affnum" id="affv">–</p>
+<p class="note" id="affl"></p>
+<div class="scroll"><table class="aff"><thead><tr><th>Suite type</th><th>Suites</th><th id="affbh">Rent</th><th>vs affordable line</th><th>2031, your projection</th></tr></thead><tbody id="affb"></tbody></table></div>
+<p class="warn" id="affw"></p>
+<h3 style="margin-top:20px;font-size:18px">Suites you would need to designate</h3>
+<p class="hist-n">CMHC counts the share of units committed at or under the line for at least 10 years. The cost is the rent you would give up in the first year by bringing your cheapest suites above the line down to it.</p>
+<div class="scroll"><table class="tiers"><thead><tr><th>Points</th><th>Existing building</th><th>Suites needed</th><th>Rent given up / yr</th><th>New construction</th><th>Suites needed</th><th>Rent given up / yr</th></tr></thead><tbody id="tierb"></tbody></table></div>
+<p class="note">Base affordable rent counts rent plus anything else charged to the tenant, such as utilities, parking and amenities (optional extras excluded), so compare the full monthly charge with the line. CMHC uses one figure per centre for every suite type; it does not publish separate thresholds by bedroom count. Once designated, those suites' rents can rise each year only by what rent rules allow, or by CPI where none apply. CMHC's permitted CPI for 2027 is 0.1% in Alberta and 1.8% in Saskatchewan. This check is a guide only; CMHC decides eligibility and points on the application.</p>
+</section>
+</div>
+</div>
+</main>
+
+<section class="band src" id="sources">
+<div class="wrap">
+<h2>Sources and how the numbers work</h2>
+<ol>
+<li><b>Average rents, 2010 to 2025:</b> CMHC Rental Market Survey via Statistics Canada, Table 34-10-0133-01, "Canada Mortgage and Housing Corporation, average rents for areas with a population of 10,000 and over" (released December 17, 2025; read December 16, 2026). <a href="https://doi.org/10.25318/3410013301-eng">doi.org/10.25318/3410013301-eng</a>. October survey of privately initiated rental buildings with 3 or more units. Blank years are ones CMHC marked too unreliable to publish.</li>
+<li><b>Vacancy, 2010 to 2025:</b> Statistics Canada, Table 34-10-0130-01, CMHC vacancy rates, row and apartment structures of three units and over, census metropolitan areas (released December 17, 2025; read December 16, 2026). <a href="https://doi.org/10.25318/3410013001-eng">doi.org/10.25318/3410013001-eng</a>. It covers census metropolitan areas only, so Red Deer, Lethbridge, Grande Prairie and Medicine Hat have no vacancy history here. CMHC publishes those in its Housing Market Information Portal, which is not loaded in this tool.</li>
+<li><b>2026 results:</b> CMHC 2026 Rental Market Report, released December 8, 2026 (<a href="https://www.cmhc-schl.gc.ca/en/data-and-research/publications-and-reports/rental-market-reports-major-centres">report</a>, <a href="https://www.cmhc-schl.gc.ca/media-newsroom/news-releases/2026/national-vacancy-rate-reaches-highest-level-since-1997">news release</a>). Purpose-built apartment vacancy: Edmonton 5.1%, Calgary 6.6%, Regina 3.7%, Saskatoon 5.4%. Two-bedroom rent change: Edmonton +0.6%, Calgary −1.6%, Regina +2.0%, Saskatoon +1.3%. The tool applies that two-bedroom change to every suite type for 2026, because bedroom-level 2026 rents are not yet in the Statistics Canada table. The 2026 vacancy is apartments only, while earlier years count row and apartment units together.</li>
+<li><b>CMHC forecasts:</b> Housing Market Outlook summer update, July 22, 2026 (<a href="https://www.cmhc-schl.gc.ca/en/observer/2026/summer-update-2026-housing-market-outlook">link</a>). Vacancy forecasts for 2027 and 2028: Edmonton 5.2% and 5.1%, Calgary 6.2% and 5.8%, Regina 3.2% and 2.9%, Saskatoon 4.7% and 4.3%. The 2027 rent change is worked out from CMHC's 2027 average two-bedroom rent forecast against the 2026 survey average (Edmonton $1,655 vs $1,641, Calgary $1,982 vs $1,913, Regina $1,582 vs $1,496, Saskatoon $1,663 vs $1,584). CMHC made these forecasts before the December survey, which came in softer than it expected, so treat the 2027 rent numbers with care. CMHC's next outlook usually comes around February.</li>
+<li><b>Red Deer 2026 rent change:</b> Rentals.ca and Urbanation National Rent Report, December 7, 2026 (<a href="https://rentals.ca/national-rent-report">link</a>): two-bedroom asking rents up 2.6% from a year earlier in November. Asking rents on listed units, not CMHC's survey of all units, so it is a different measure.</li>
+<li><b>SAMPLE defaults:</b> no published forecast covers rent growth past 2027 for these centres, vacancy past 2028, or vacancy for the smaller centres. Those boxes hold placeholders so the math runs: 2.0% rent change a year, CMHC's last forecast vacancy carried forward, and 4.0% vacancy where nothing is published. For context only, large landlords reported renewal increases of about 2% in fall 2026 (Boardwalk REIT and CAPREIT Q3 2026 results). These are not forecasts; replace them with your own view.</li>
+<li><b>MLI Select affordable rent:</b> CMHC's MLI Select page (<a href="https://www.cmhc-schl.gc.ca/professionals/project-funding-and-mortgage-financing/mortgage-loan-insurance/multi-unit-insurance/mliselect">link</a>, published December 14, 2026; read December 16, 2026) sets the affordability test at 30% of median renter income: 40%, 60% or 80% of units for 50, 70 or 100 points in an existing building, and 10%, 15% or 25% for new construction. The incomes come from CMHC's table "Real Median Total Household Income (Before Taxes), Renter Households, Canada, Provinces and Selected Metropolitan Areas, 2019", linked from that page as a spreadsheet. That file would not open from this tool, so the figures here are as reproduced by two lenders whose copies match each other (<a href="https://www.peakhillcapital.com/cmhc-affordable-rent-criteria/">Peakhill Capital</a> and <a href="https://greenbirchcapital.com/affordable-unit-monthly-rents/">GreenBirch Capital</a>, both read December 16, 2026): Calgary $69,500, Edmonton $66,600, Lethbridge $43,000, Red Deer $35,900, Regina $42,400, Saskatoon $43,600, Alberta $61,500, Saskatchewan $43,600. Check them against CMHC's own file before relying on them. <b>Rent increases on affordable suites:</b> the same CMHC page says that for the whole commitment, base affordable rents may rise each year by no more than applicable rent legislation allows, or by CPI where no legislation applies, and that CMHC publishes the permitted CPI for each province every year. Its permitted figures for 2027 are 0.1% for Alberta and 1.8% for Saskatchewan, the lowest positive CPI for each province from September 2025 to August 2026. The tool's default for Alberta uses CMHC's 0.1% for 2027 and then 1.6% a year from 2028; the 1.6% is Canadian Apartment Advisors' own long-run figure from Alberta historical data back to 1979, not a CMHC figure; CMHC sets the actual cap each year. Saskatchewan's default carries CMHC's 2027 figure forward and is a SAMPLE placeholder. Grande Prairie and Medicine Hat are not in the table; CMHC says it may accept comparable centres or provincial data instead, so the tool shows Alberta's provincial figure for them, marked as such.</li>
+<li><b>Suite mix blending:</b> your average rent is each suite type's CMHC average weighted by your suite counts. If you enter your own rents, they stand in for 2026, and growth from 2027 on applies to them. The dashed default line always uses market rents, so the gap shows how your building compares.</li>
+</ol>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Market context only, not financial, legal or tax advice. Projections are assumptions, not promises of future rents or returns. Canadian Apartment Advisors operating under Hughes Commercial Realty Group. Data current to December 16, 2026.</p>
+</div>
+</footer>
+
+<script>
+const RENTS={"Regina":{"RA":{"bach":[522,564,633,657,695,706,713,711,701,701,757,722,743,788,879,901],"b1":[742,789,830,875,903,918,926,934,935,930,951,953,988,1084,1184,1240],"b2":[889,938,984,1023,1083,1102,1114,1120,1135,1134,1157,1162,1191,1303,1419,1478],"b3":[1112,1150,1224,1265,1330,1339,1351,1350,1355,1354,1391,1379,1424,1518,1728,1900]},"ROW":{"bach":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"b1":[null,729,778,834,865,908,null,null,1051,1191,null,null,1244,null,1137,1332],"b2":[1056,1057,1091,1121,1201,1236,1234,1242,1263,1301,1313,1308,1313,1368,1494,1589],"b3":[1130,1172,1242,1285,1353,1375,1368,1382,1379,1405,1429,1423,1473,1524,1692,1847]},"APT3":{"bach":[522,564,633,657,696,706,713,710,700,701,757,722,742,788,879,901],"b1":[742,790,831,875,904,918,926,935,935,928,949,951,986,1081,1185,1238],"b2":[881,932,979,1018,1079,1097,1109,1116,1130,1128,1152,1156,1186,1301,1415,1473],"b3":[1058,1092,1175,1211,1271,1251,1327,1292,1323,1269,1332,1316,1341,1510,1782,1958]},"APT6":{"bach":[522,564,634,658,697,707,713,710,700,701,759,723,744,792,880,900],"b1":[744,792,833,877,906,920,929,937,937,930,952,954,990,1085,1189,1244],"b2":[886,937,983,1022,1083,1102,1114,1121,1136,1134,1158,1163,1192,1308,1426,1481],"b3":[1071,1111,1176,1209,1269,1252,1334,1300,1333,1278,1349,1326,1356,1570,1815,1966]}},"Saskatoon":{"RA":{"bach":[599,632,655,666,693,686,703,684,701,722,729,745,780,829,938,981],"b1":[764,787,815,845,884,894,908,896,911,930,957,971,1026,1104,1211,1281],"b2":[934,966,1002,1041,1090,1088,1101,1084,1112,1130,1167,1186,1248,1367,1479,1559],"b3":[1036,1149,1134,1184,1238,1216,1271,1221,1263,1317,1326,1351,1417,1499,1690,1792]},"ROW":{"bach":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"b1":[641,775,746,null,null,null,null,null,null,null,null,1292,1372,1575,1677,1720],"b2":[936,981,1000,1039,1066,1106,1117,1145,1171,1168,1182,1255,1352,1485,1620,1717],"b3":[1145,1225,1244,1276,1331,1352,1358,1374,1384,1378,1393,1425,1504,1602,1767,1923]},"APT3":{"bach":[599,632,655,666,693,686,703,684,701,722,729,745,780,829,938,981],"b1":[765,787,815,845,884,895,909,896,912,930,957,967,1016,1090,1195,1259],"b2":[934,966,1002,1041,1091,1087,1100,1082,1110,1129,1166,1183,1243,1360,1471,1548],"b3":[959,1075,1057,1114,1172,1135,1223,1129,1195,1280,1287,1311,1374,1458,1655,1732]},"APT6":{"bach":[600,634,656,667,694,687,705,685,702,723,731,747,782,834,943,986],"b1":[768,791,820,849,888,898,912,901,915,934,961,970,1019,1094,1199,1263],"b2":[936,967,1004,1043,1094,1089,1102,1084,1112,1131,1168,1185,1245,1366,1476,1553],"b3":[955,1071,1050,1105,1163,1117,1197,1112,1195,1286,1288,1320,1380,1488,1663,1737]}},"Calgary":{"RA":{"bach":[709,705,776,871,905,900,857,824,877,898,881,919,972,1202,1360,1438],"b1":[894,899,957,1039,1133,1121,1049,1024,1049,1079,1086,1111,1222,1463,1584,1581],"b2":[1064,1078,1144,1217,1311,1319,1242,1235,1262,1295,1320,1350,1463,1691,1876,1908],"b3":[1111,1116,1150,1212,1300,1331,1296,1305,1317,1343,1392,1431,1579,1794,1977,2118]},"ROW":{"bach":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"b1":[848,826,879,979,1030,1007,904,915,900,933,1001,992,1049,1142,1415,1435],"b2":[1027,1031,1105,1169,1230,1227,1126,1136,1168,1202,1287,1307,1429,1647,1812,1827],"b3":[1163,1149,1198,1258,1332,1367,1329,1353,1380,1422,1470,1507,1649,1839,1979,2068]},"APT3":{"bach":[709,705,776,871,906,900,858,825,879,899,883,920,974,1204,1362,1441],"b1":[894,899,958,1040,1134,1122,1050,1025,1050,1080,1087,1111,1222,1464,1585,1582],"b2":[1069,1084,1150,1224,1322,1332,1258,1247,1272,1305,1323,1355,1466,1695,1882,1914],"b3":[1057,1077,1096,1162,1262,1286,1258,1254,1244,1255,1296,1347,1504,1749,1975,2171]},"APT6":{"bach":[710,708,779,874,907,905,860,825,881,902,886,923,977,1209,1367,1442],"b1":[897,903,961,1042,1137,1126,1053,1027,1052,1082,1090,1115,1226,1469,1590,1585],"b2":[1093,1108,1173,1247,1349,1355,1279,1267,1293,1327,1344,1377,1489,1722,1909,1936],"b3":[1196,1280,1307,1345,1475,1441,1468,1453,1433,1479,1539,1584,1729,1985,2229,2232]}},"Edmonton":{"RA":{"bach":[709,714,743,784,843,871,850,839,862,877,881,879,904,948,1050,1108],"b1":[844,857,882,934,1001,1029,1000,990,1017,1028,1031,1038,1070,1133,1237,1301],"b2":[1020,1037,1074,1144,1230,1261,1232,1216,1246,1258,1270,1271,1303,1398,1529,1598],"b3":[1167,1183,1212,1288,1383,1401,1388,1375,1385,1396,1390,1408,1449,1527,1701,1802]},"ROW":{"bach":[796,791,812,null,null,null,848,null,813,838,854,826,868,912,null,null],"b1":[879,844,883,915,990,982,1028,1114,1011,986,1015,1034,1043,1064,1189,1289],"b2":[1065,1073,1103,1180,1266,1280,1262,1237,1247,1269,1248,1282,1289,1395,1424,1521],"b3":[1165,1178,1210,1286,1388,1408,1394,1374,1391,1397,1392,1408,1451,1520,1698,1806]},"APT3":{"bach":[708,713,742,784,843,871,850,839,862,878,881,879,904,948,1050,1108],"b1":[843,857,882,934,1001,1029,1000,989,1017,1028,1031,1038,1071,1134,1237,1301],"b2":[1015,1034,1071,1141,1227,1259,1229,1215,1246,1257,1272,1270,1304,1398,1536,1603],"b3":[1171,1191,1216,1292,1370,1388,1377,1376,1373,1394,1385,1408,1446,1540,1705,1793]},"APT6":{"bach":[709,713,743,785,843,871,851,839,863,878,881,880,904,948,1050,1108],"b1":[844,858,883,935,1002,1031,1001,990,1018,1029,1031,1038,1071,1135,1238,1302],"b2":[1015,1034,1072,1141,1228,1260,1230,1215,1247,1258,1273,1271,1305,1398,1536,1603],"b3":[1175,1193,1220,1298,1370,1388,1381,1375,1377,1398,1388,1410,1447,1543,1712,1799]}},"Grande Prairie":{"RA":{"bach":[633,650,724,799,843,858,735,740,806,841,null,827,841,917,1014,1069],"b1":[713,763,858,944,986,989,839,846,945,984,null,967,964,1041,1151,1223],"b2":[847,899,1012,1129,1166,1203,1030,1018,1127,1190,null,1118,1128,1206,1330,1427],"b3":[911,960,1093,1293,1340,1341,1127,1113,1235,1320,null,1251,1328,1422,1519,1604]},"ROW":{"bach":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"b1":[627,689,842,896,936,null,808,912,1077,988,null,940,938,null,1130,null],"b2":[880,958,1059,1169,1248,1280,1101,1073,1169,1258,null,1196,1168,1260,1412,1512],"b3":[898,967,1076,1301,1360,1363,1172,1157,1276,1362,null,1274,1345,1458,1553,1621]},"APT3":{"bach":[633,650,724,795,831,848,727,730,806,841,null,822,837,911,1008,1069],"b1":[714,764,859,944,987,990,840,845,943,984,null,968,964,1042,1151,1223],"b2":[843,891,1004,1124,1155,1193,1022,1012,1122,1182,null,1110,1124,1201,1322,1419],"b3":[940,946,1132,1274,1283,1276,1001,997,1121,1190,null,1175,1275,1306,1405,1553]},"APT6":{"bach":[633,650,724,795,831,848,727,730,806,841,null,822,837,911,1008,1069],"b1":[714,764,859,944,987,990,840,845,944,984,null,968,964,1042,1151,1223],"b2":[842,891,1004,1124,1156,1195,1022,1010,1120,1180,null,1110,1124,1201,1322,1420],"b3":[941,950,1128,1277,1285,1283,1001,989,1117,1188,null,1114,1248,1275,1371,1533]}},"Lethbridge":{"RA":{"bach":[556,591,594,579,614,637,686,701,692,723,789,753,879,1097,null,null],"b1":[730,758,769,748,770,793,831,828,863,907,928,947,1008,1090,1278,1370],"b2":[821,851,851,853,880,903,927,926,962,992,1030,1041,1099,1217,1477,1593],"b3":[928,945,968,980,1017,1027,1043,1056,1115,1133,1161,1215,1276,1319,1579,1683]},"ROW":{"bach":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"b1":[658,678,696,698,733,725,763,728,755,797,823,808,842,871,992,1033],"b2":[769,798,824,829,842,872,899,903,916,953,983,981,1015,1065,1180,1276],"b3":[949,946,969,992,1015,1023,1035,1051,1120,1123,1135,1196,1246,1271,1393,1517]},"APT3":{"bach":[556,591,594,579,614,637,686,701,692,724,789,753,880,1101,null,null],"b1":[734,763,774,752,774,801,836,838,874,918,939,958,1020,1106,1300,1392],"b2":[845,872,863,863,898,919,939,937,981,1009,1050,1065,1131,1269,1595,1706],"b3":[865,941,966,953,1021,1042,1068,1068,1099,1158,1231,1263,1355,1419,1878,1972]},"APT6":{"bach":[557,592,594,579,615,640,687,702,695,724,789,753,880,1101,null,null],"b1":[737,767,778,755,777,805,839,842,877,923,947,962,1024,1117,1300,1392],"b2":[847,877,867,866,904,922,941,938,982,1011,1052,1068,1131,1278,1595,1706],"b3":[866,940,966,951,1021,1037,1065,1061,1105,1166,1231,1248,1338,1419,1878,1972]}},"Medicine Hat":{"RA":{"bach":[488,489,502,498,534,609,611,643,694,676,727,737,844,880,1015,1011],"b1":[580,583,603,621,681,709,717,739,750,782,806,822,916,992,1100,1120],"b2":[676,685,690,712,772,804,807,821,822,859,879,899,970,1070,1158,1217],"b3":[806,835,846,866,916,958,979,979,1004,1032,1037,1097,1143,1212,1360,1468]},"ROW":{"bach":[422,426,441,448,474,565,560,588,620,null,null,null,null,null,763,null],"b1":[530,531,535,540,552,567,596,602,610,702,691,711,734,767,878,945],"b2":[635,651,659,674,714,747,759,765,785,797,797,821,852,905,1032,1092],"b3":[818,852,861,882,925,967,984,980,1008,1018,1015,1074,1109,1140,1332,1431]},"APT3":{"bach":[538,543,529,519,555,618,626,656,722,683,731,749,868,902,1062,1044],"b1":[586,589,611,632,699,729,733,757,767,792,813,829,928,1004,1114,1131],"b2":[691,698,702,727,795,828,825,842,835,882,910,927,1009,1120,1201,1258],"b3":[775,778,797,815,887,927,961,975,992,1066,1106,1160,1237,1417,1432,1570]},"APT6":{"bach":[538,543,529,519,555,618,626,656,722,683,731,756,883,902,1062,1044],"b1":[586,589,611,632,699,729,733,757,767,792,814,829,928,1005,1114,1131],"b2":[690,698,702,727,795,828,826,843,836,882,910,928,1011,1122,1202,1259],"b3":[749,750,761,778,870,920,945,960,970,1081,1130,1220,1302,1532,1524,1683]}},"Red Deer":{"RA":{"bach":[589,549,567,610,654,750,735,722,727,730,748,730,791,850,948,1036],"b1":[704,694,734,795,841,868,846,839,859,862,848,851,929,1010,1149,1220],"b2":[822,827,867,943,977,1036,1009,1007,1021,1030,1022,1023,1083,1194,1342,1418],"b3":[931,949,1009,1117,1149,1149,1095,1084,1113,1139,1165,1159,1268,1424,1568,1677]},"ROW":{"bach":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"b1":[616,608,651,723,751,779,734,698,758,704,727,870,895,1023,1089,1535],"b2":[841,840,868,973,1027,1035,973,982,963,993,953,986,1009,1107,1216,1434],"b3":[930,955,1017,1125,1156,1150,1098,1082,1114,1135,1165,1158,1289,1450,1583,1711]},"APT3":{"bach":[592,548,568,611,656,755,738,725,729,731,750,731,794,851,951,1038],"b1":[706,696,736,796,842,870,848,841,861,864,850,850,930,1010,1151,1202],"b2":[817,823,867,937,966,1036,1016,1011,1032,1037,1034,1030,1097,1210,1363,1414],"b3":[933,916,961,1057,1097,1138,1069,1100,1108,1160,1167,1164,1174,1320,1479,1502]},"APT6":{"bach":[592,548,568,611,656,755,740,726,731,734,750,733,796,852,953,1040],"b1":[709,698,737,799,844,872,850,843,864,866,852,853,933,1012,1154,1204],"b2":[818,823,867,938,967,1038,1018,1013,1034,1039,1037,1031,1100,1211,1365,1416],"b3":[936,918,963,1061,1103,1138,1076,1106,1113,1168,1179,1172,1179,1323,1484,1503]}}};
+const VAC={"years":[2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],"All CMAs":[2.7,2.3,2.6,2.7,2.8,3.3,3.4,2.7,2.2,2.0,3.1,3.1,1.9,1.5,2.2,3.1],"Calgary":[3.6,2.0,1.3,1.0,1.4,5.1,7.0,6.3,3.9,4.0,6.3,4.9,2.6,1.4,4.6,4.9],"Edmonton":[4.1,3.3,1.7,1.4,1.7,4.3,7.1,6.9,5.3,4.9,6.8,6.9,4.1,2.3,3.0,3.8],"Regina":[1.0,0.6,0.9,1.8,3.0,5.3,5.4,6.9,7.4,7.6,7.2,6.8,3.0,1.4,2.7,2.6],"Saskatoon":[2.5,2.6,2.5,2.8,3.4,6.3,10.1,9.4,8.1,5.6,5.7,4.6,3.2,2.0,2.1,3.1]};
+
+{
+const T=['bach','b1','b2','b3'],TL={bach:'Bachelor',b1:'1-bed',b2:'2-bed',b3:'3-bed+'};
+const Y0=2010,YH=2025,YP=[2026,2027,2028,2029,2030,2031];
+const MK=['Edmonton','Calgary','Red Deer','Lethbridge','Grande Prairie','Medicine Hat','Regina','Saskatoon'];
+const PROV={Edmonton:'AB',Calgary:'AB','Red Deer':'AB',Lethbridge:'AB','Grande Prairie':'AB','Medicine Hat':'AB',Regina:'SK',Saskatoon:'SK'};
+const AS={APT3:'Apartment buildings, 3+ units',APT6:'Apartment buildings, 6+ units',ROW:'Townhouse and row, 3+ units',RA:'All purpose-built rental, row and apartment'};
+const ASS={APT3:'apartment',APT6:'apartment (6+ units)',ROW:'townhouse',RA:'purpose-built rental'};
+const MLI={Edmonton:66600,Calgary:69500,'Red Deer':35900,Lethbridge:43000,Regina:42400,Saskatoon:43600};
+const MLIP={AB:61500,SK:43600},PROVN={AB:'Alberta',SK:'Saskatchewan'};
+const affOf=m=>{const c=MLI[m];if(c)return {inc:c,thr:Math.round(c*0.3/12),prov:false};const pv=MLIP[PROV[m]];return {inc:pv,thr:Math.round(pv*0.3/12),prov:true}};
+const CPI27={AB:0.1,SK:1.8},AFD={AB:1.6,SK:1.8},AFDT={AB:'CAA, history since 1979',SK:'SAMPLE'};
+const TIERS={e40:{p:40,l:'existing building, 40%'},e60:{p:60,l:'existing building, 60%'},e80:{p:80,l:'existing building, 80%'},n10:{p:10,l:'new construction, 10%'},n15:{p:15,l:'new construction, 15%'},n25:{p:25,l:'new construction, 25%'}};
+const SL={c26:'CMHC 2026',cf:'CMHC forecast',dv:'From CMHC forecast',rc:'Rentals.ca',s:'SAMPLE',y:'Yours'};
+const S6=a=>a.concat(Array(6-a.length).fill(a[a.length-1]));
+const d=(r,rs,v,vs)=>({r,rs,v,vs});
+const DEF={
+Edmonton:d([0.6,0.9,2,2,2,2],['c26','dv','s','s','s','s'],[5.1,5.2,5.1,5.1,5.1,5.1],['c26','cf','cf','s','s','s']),
+Calgary:d([-1.6,3.6,2,2,2,2],['c26','dv','s','s','s','s'],[6.6,6.2,5.8,5.8,5.8,5.8],['c26','cf','cf','s','s','s']),
+Regina:d([2.0,5.7,2,2,2,2],['c26','dv','s','s','s','s'],[3.7,3.2,2.9,2.9,2.9,2.9],['c26','cf','cf','s','s','s']),
+Saskatoon:d([1.3,5.0,2,2,2,2],['c26','dv','s','s','s','s'],[5.4,4.7,4.3,4.3,4.3,4.3],['c26','cf','cf','s','s','s']),
+'Red Deer':d([2.6,2,2,2,2,2],['rc','s','s','s','s','s'],S6([4]),S6(['s']))};
+for(const m of ['Lethbridge','Grande Prairie','Medicine Hat'])DEF[m]=d(S6([2]),S6(['s']),S6([4]),S6(['s']));
+
+const $=id=>document.getElementById(id);
+const money=x=>x==null||isNaN(x)?'–':'$'+Math.round(x).toLocaleString('en-CA');
+const pct=(x,dp=1)=>x==null||isNaN(x)?'–':x.toFixed(dp)+'%';
+const sgn=(x,dp=1)=>x==null||isNaN(x)?'–':(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(dp)+'%';
+
+let st={m:'Edmonton',a:'APT3',n:{bach:2,b1:10,b2:10,b3:2},own:{},ed:{},tier:'',affg:{},c27:true};
+try{const s=JSON.parse(localStorage.getItem('caa-rent-explorer')||'null');if(s&&s.m&&RENTS[s.m]){delete s.aff27;st=Object.assign(st,s)}}catch(e){}
+const save=()=>{try{localStorage.setItem('caa-rent-explorer',JSON.stringify(st))}catch(e){}};
+
+$('mkt').innerHTML=MK.map(m=>`<option value="${m}">${m}, ${PROV[m]}</option>`).join('');
+$('ast').innerHTML=Object.keys(AS).map(k=>`<option value="${k}">${AS[k]}</option>`).join('');
+$('mixb').innerHTML=T.map(t=>`<tr><td>${TL[t]}</td><td><input type="number" min="0" step="1" id="n_${t}" inputmode="numeric" aria-label="${TL[t]} suites"></td><td><input type="number" min="0" step="5" id="o_${t}" inputmode="numeric" placeholder="market" aria-label="Your ${TL[t]} rent now"></td></tr>`).join('');
+$('asb').innerHTML=YP.map((y,i)=>`<tr><td>${y}</td><td><input type="number" step="0.1" id="r_${i}" inputmode="decimal" aria-label="${y} rent change"><div><span class="tag" id="rt_${i}"></span></div></td><td><input type="number" step="0.1" min="0" max="100" id="v_${i}" inputmode="decimal" aria-label="${y} vacancy"><div><span class="tag" id="vt_${i}"></span></div></td></tr>`).join('');
+
+function assum(){
+  const D=DEF[st.m],e=st.ed[st.m]||{r:{},v:{}};
+  const r=D.r.map((x,i)=>e.r&&e.r[i]!=null?e.r[i]:x), rs=D.rs.map((s,i)=>e.r&&e.r[i]!=null?'y':s);
+  const v=D.v.map((x,i)=>e.v&&e.v[i]!=null?e.v[i]:x), vs=D.vs.map((s,i)=>e.v&&e.v[i]!=null?'y':s);
+  return {r,rs,v,vs,D};
+}
+function blendHist(){
+  const R=RENTS[st.m][st.a],N=T.reduce((s,t)=>s+(+st.n[t]||0),0);
+  return Array.from({length:YH-Y0+1},(_,i)=>{
+    if(!N)return null;let s=0;
+    for(const t of T){const n=+st.n[t]||0;if(!n)continue;const v=R[t][i];if(v==null)return null;s+=n*v}
+    return s/N});
+}
+function project(rg,useOwn){
+  const R=RENTS[st.m][st.a],L={};let ok=true,miss=[];
+  for(const t of T){
+    const n=+st.n[t]||0;if(!n)continue;
+    const own=useOwn&&st.own[t]>0?+st.own[t]:null,b=R[t][YH-Y0];
+    let lv;
+    if(own!=null)lv=[own];else if(b!=null)lv=[b*(1+rg[0]/100)];else{ok=false;miss.push(TL[t]);continue}
+    for(let i=1;i<6;i++)lv.push(lv[i-1]*(1+rg[i]/100));
+    L[t]=lv;
+  }
+  return {L,ok,miss};
+}
+const cnt=(P,t)=>P.n?P.n[t]:(+st.n[t]||0);
+function avgOf(P,i){let s=0,N=0;for(const t in P.L){const n=cnt(P,t);s+=n*P.L[t][i];N+=n}return N?s/N:null}
+function revOf(P,i,vac){let s=0;for(const t in P.L)s+=cnt(P,t)*P.L[t][i]*12;return s*(1-vac/100)}
+function affG(){const pv=PROV[st.m],g=st.affg[pv]!=null?st.affg[pv]:AFD[pv];const a=[0,g,g,g,g,g];if(st.c27)a[1]=CPI27[pv];return a}
+function applyMLI(P,AF){
+  const tr=TIERS[st.tier];if(!tr||!P.ok)return P;
+  const us=[];for(const t in P.L)us.push([t,+st.n[t]||0,P.L[t][0]]);
+  const M=us.reduce((s,u)=>s+u[1],0),kT=Math.ceil(M*tr.p/100-1e-9);let k=kT;
+  us.sort((a,b)=>a[2]-b[2]);const L={},n={},g=affG();
+  for(const[t,c]of us){const ka=Math.min(k,c);k-=ka;
+    if(c-ka>0){L[t]=P.L[t];n[t]=c-ka}
+    if(ka>0){const a=[Math.min(P.L[t][0],AF.thr)];for(let i=1;i<6;i++)a.push(a[i-1]*(1+g[i]/100));L[t+'*']=a;n[t+'*']=ka}}
+  return {L,n,ok:true,miss:P.miss,kT,M,tr};
+}
+
+const tipFor=(el)=>el.querySelector('.tip');
+function draw(svg,cfg){
+  const W=svg.clientWidth||600,H=svg.clientHeight||300,m={l:52,r:12,t:12,b:28};
+  const pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const xs=y=>m.l+(y-Y0)/(2031-Y0)*pw;
+  let vals=[];cfg.series.forEach(s=>s.pts.forEach(p=>p[1]!=null&&vals.push(p[1])));
+  let lo=cfg.zero?0:Math.min(...vals),hi=Math.max(...vals);
+  if(!vals.length){lo=0;hi=1}
+  const pad=(hi-lo)*0.08||1;if(!cfg.zero)lo=Math.max(0,lo-pad);hi+=pad;
+  const step=niceStep((hi-lo)/5);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const ys=v=>m.t+ph-(v-lo)/(hi-lo)*ph;
+  let g=`<rect x="${xs(2025.5)}" y="${m.t}" width="${xs(2031)-xs(2025.5)+6}" height="${ph}" fill="var(--peach)"/>`;
+  g+=`<text x="${xs(2025.5)+6}" y="${m.t+16}" font-size="13" fill="var(--ink2)">Projection</text>`;
+  for(let v=lo;v<=hi+1e-9;v+=step){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--grid)"/><text x="${m.l-8}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="var(--ink2)">${cfg.fmt(v)}</text>`}
+  const tickEvery=W<520?5:3;
+  for(let y=Y0;y<=2031;y++){if((y-Y0)%tickEvery&&y!==2031)continue;g+=`<text x="${xs(y)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--ink2)">${y}</text>`}
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="var(--rule)"/>`;
+  for(const s of cfg.series){
+    let dd='',pen=false;
+    for(const[y,v]of s.pts){if(v==null){pen=false;continue}dd+=(pen?'L':'M')+xs(y).toFixed(1)+','+ys(v).toFixed(1);pen=true}
+    if(dd)g+=`<path d="${dd}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.da?`stroke-dasharray="${s.da}"`:s.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    const last=[...s.pts].reverse().find(p=>p[1]!=null);
+    if(last&&s.dot)g+=`<circle cx="${xs(last[0])}" cy="${ys(last[1])}" r="4" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`;
+  }
+  g+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" stroke="var(--ink2)" stroke-width="1" visibility="hidden"/><g class="hd"></g>`;
+  g+=`<rect class="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" tabindex="0" aria-label="Move across the chart to read each year"/>`;
+  svg.innerHTML=g;
+  const tip=tipFor(svg.parentNode),xh=svg.querySelector('.xh'),hd=svg.querySelector('.hd'),hit=svg.querySelector('.hit');
+  const show=y=>{
+    xh.setAttribute('x1',xs(y));xh.setAttribute('x2',xs(y));xh.setAttribute('visibility','visible');
+    tip.textContent='';const h=document.createElement('div');h.className='yr';h.textContent=String(y)+(y>2025?' (projection)':'');tip.appendChild(h);
+    let dots='',any=false;
+    for(const s of cfg.series){const p=s.pts.find(q=>q[0]===y);if(!p||p[1]==null)continue;any=true;
+      const r=document.createElement('div');r.className='r';const em=document.createElement('em');const i=document.createElement('i');i.style.borderTopColor=s.c;if(s.da)i.style.borderTopStyle='dotted';else if(s.dash)i.style.borderTopStyle='dashed';em.appendChild(i);em.appendChild(document.createTextNode(s.name));const b=document.createElement('b');b.textContent=cfg.fmt(p[1],true);r.appendChild(em);r.appendChild(b);tip.appendChild(r);
+      dots+=`<circle cx="${xs(y)}" cy="${ys(p[1])}" r="4" fill="${s.c}" stroke="var(--bg)" stroke-width="2"/>`}
+    if(!any){const r=document.createElement('div');r.textContent='No published figure';tip.appendChild(r)}
+    hd.innerHTML=dots;tip.style.display='block';
+    const tw=tip.offsetWidth,x=xs(y);tip.style.left=(x+12+tw>W?x-12-tw:x+12)+'px';tip.style.top=m.t+'px';
+  };
+  const hide=()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');hd.innerHTML=''};
+  let cur=null;
+  hit.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const y=Math.round(Y0+(e.clientX-r.left-m.l)/pw*(2031-Y0));cur=Math.min(2031,Math.max(Y0,y));show(cur)});
+  hit.addEventListener('pointerleave',hide);
+  hit.addEventListener('focus',()=>{cur=cur??2025;show(cur)});
+  hit.addEventListener('blur',hide);
+  hit.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();cur=Math.min(2031,Math.max(Y0,(cur??2025)+(e.key==='ArrowRight'?1:-1)));show(cur)}});
+}
+function niceStep(r){const p=10**Math.floor(Math.log10(r||1)),f=r/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
+function legend(el,items){el.innerHTML=items.map(s=>`<span><i style="border-top-color:${s.c};${s.da?'border-top-style:dotted':s.dash?'border-top-style:dashed':''}"></i>${s.name}</span>`).join('')}
+
+function render(){
+  $('mkt').value=st.m;$('ast').value=st.a;
+  for(const t of T){$('n_'+t).value=st.n[t]??0;$('o_'+t).value=st.own[t]>0?st.own[t]:''}
+  const A=assum();
+  YP.forEach((y,i)=>{$('r_'+i).value=A.r[i];$('v_'+i).value=A.v[i];
+    const rt=$('rt_'+i),vt=$('vt_'+i);rt.textContent=SL[A.rs[i]];rt.className='tag'+(A.rs[i]==='y'?' y':A.rs[i]==='s'?' s':'');vt.textContent=SL[A.vs[i]];vt.className='tag'+(A.vs[i]==='y'?' y':A.vs[i]==='s'?' s':'')});
+  const N=T.reduce((s,t)=>s+(+st.n[t]||0),0);$('ntot').textContent=N;
+  const mixDefault=st.n.bach==2&&st.n.b1==10&&st.n.b2==10&&st.n.b3==2&&!T.some(t=>st.own[t]>0);
+  $('mixnote').style.display=mixDefault?'':'none';
+  const H=blendHist(),Pd=project(A.D.r,false),Py0=project(A.r,true),AF=affOf(st.m),Py=applyMLI(Py0,AF);
+  const warn=[];
+  if(!N)warn.push('Enter at least one suite to see rents.');
+  if(Py.miss.length)warn.push(`CMHC published no reliable 2025 rent for ${Py.miss.join(' and ').toLowerCase()} units of this type in ${st.m}. Enter your own rent for them, or set them to 0.`);
+  const gaps=H.map((v,i)=>v==null?Y0+i:null).filter(Boolean);
+  if(N&&gaps.length===16)warn.push('The history chart needs a CMHC rent for every suite type you include, so it stays blank until those suites are set to 0.');
+  else if(N&&gaps.length)warn.push(`CMHC did not publish a reliable rent for one of your suite types in ${gaps.join(', ')}, so those years are blank.`);
+  $('mixwarn').textContent=warn.join(' ');
+  const yrs=Array.from({length:YH-Y0+1},(_,i)=>Y0+i);
+  const hasV=!!VAC[st.m];
+  // rent series
+  const pdAvg=YP.map((y,i)=>Pd.ok?avgOf(Pd,i):null),pyAvg=YP.map((y,i)=>Py.ok?avgOf(Py,i):null);
+  const h25=H[YH-Y0];
+  const usesOwn=T.some(t=>st.own[t]>0&&(+st.n[t]||0));
+  const rs=[
+    {name:'CMHC average, history',c:'var(--hist)',w:2.5,pts:yrs.map((y,i)=>[y,H[i]])},
+    {name:'Default path, market rents',c:'var(--hist)',dash:true,pts:[[2025,h25]].concat(YP.map((y,i)=>[y,pdAvg[i]]))},
+    {name:Py.tr?`Your projection, MLI Select ${Py.tr.l}`:'Your projection',c:'var(--gold)',w:2.5,dot:true,pts:(usesOwn||Py.tr?[]:[[2025,h25]]).concat(YP.map((y,i)=>[y,pyAvg[i]]))}];
+  rs.push({name:AF.prov?`MLI Select affordable rent, ${PROVN[PROV[st.m]]} figure (no ${st.m} figure)`:'MLI Select affordable rent (CMHC, 2019 incomes)',c:'var(--aff)',w:2,da:'2 4',pts:yrs.concat(YP).map(y=>[y,AF.thr])});
+  legend($('rleg'),rs);
+  draw($('rsvg'),{series:rs,fmt:(v,full)=>full?money(v):'$'+(v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':Math.round(v))});
+  // vacancy series
+  const vs=[];
+  if(hasV)vs.push({name:`${st.m}, CMHC history`,c:'var(--hist)',w:2.5,pts:yrs.map((y,i)=>[y,VAC[st.m][i]]).concat([[2026,A.D.vs[0]==='c26'?A.D.v[0]:null]])});
+  vs.push({name:'All census metropolitan areas, CMHC',c:'var(--ctx)',w:2,pts:yrs.map((y,i)=>[y,VAC['All CMAs'][i]])});
+  const vStart=hasV&&A.D.vs[0]==='c26'?[[2026,A.D.v[0]]]:[];
+  vs.push({name:'Default path',c:'var(--hist)',dash:true,pts:(hasV?(vStart.length?vStart:[[2025,VAC[st.m][15]]]):[]).concat(YP.map((y,i)=>[y,A.D.v[i]]).filter(p=>!(vStart.length&&p[0]===2026)))});
+  vs.push({name:'Your projection',c:'var(--gold)',w:2.5,dot:true,pts:YP.map((y,i)=>[y,A.v[i]])});
+  legend($('vleg'),vs);
+  draw($('vsvg'),{series:vs,zero:true,fmt:(v,full)=>full?pct(v):v.toFixed(v%1?1:0)+'%'});
+  $('vn').textContent=hasV?'Purpose-built rental vacancy for the whole market (row and apartment, all suite types). CMHC does not split this table by suite type.':`Statistics Canada's vacancy table covers census metropolitan areas only, so ${st.m} has no vacancy history here. The national line is for context; the defaults for ${st.m} are SAMPLE placeholders.`;
+  // headline
+  const i15=2015-Y0;let iA=i15;while(iA<YH-Y0&&H[iA]==null)iA++;
+  const cagr=h25!=null&&H[iA]!=null&&iA<YH-Y0?((h25/H[iA])**(1/(YH-Y0-iA))-1)*100:null;
+  const mk=`${st.m} ${ASS[st.a]} rents`;
+  if(h25!=null&&cagr!=null){
+    $('hl').textContent=`${mk}: ${money(h25)} a suite in 2025, ${cagr>=0?'up':'down'} ${Math.abs(cagr).toFixed(1)}% a year since ${Y0+iA}`;
+  }else $('hl').textContent=`${mk} for your suite mix`;
+  $('sub').textContent=`Average monthly rent for your suite mix, ${AS[st.a].toLowerCase()}, from CMHC's October Rental Market Survey. Change the market, building type, suites and assumptions to build your own projection to 2031.`;
+  $('f1').textContent=money(h25);
+  $('f2').textContent=cagr==null?'–':sgn(cagr);$('f2l').textContent=cagr==null?'Average yearly rent change since 2015':`Average yearly rent change, ${Y0+iA} to 2025`;
+  if(A.D.vs[0]==='c26'){$('f3').textContent=pct(A.D.v[0]);$('f3l').textContent=`2026 apartment vacancy (CMHC), from ${pct(VAC[st.m][15])} in 2025`}
+  else{$('f3').textContent='Not loaded';$('f3l').textContent='2026 vacancy: no CMHC figure in this tool for this centre'}
+  const rev31=Py.ok&&N?revOf(Py,5,A.v[5]):null;
+  $('f4').textContent=money(rev31);$('f4l').textContent=`2031 effective rent revenue, your projection (${N} suites)`;
+  // projection table
+  const rev25=h25!=null&&N?h25*N*12:null;
+  let rows=`<tr class="h"><td>2025 (CMHC)</td><td>${money(h25)}</td><td>${hasV?pct(VAC[st.m][15]):'–'}</td><td>${money(rev25)} <span class="note">before vacancy</span></td><td></td></tr>`;
+  YP.forEach((y,i)=>{const av=Py.ok?avgOf(Py,i):null,rv=Py.ok&&N?revOf(Py,i,A.v[i]):null;
+    const ch=rv!=null&&rev25?((rv/(rev25*(1-(hasV?VAC[st.m][15]:A.v[0])/100))-1)*100):null;
+    rows+=`<tr class="p"><td>${y}</td><td>${money(av)}</td><td>${pct(A.v[i])}</td><td>${money(rv)}</td><td>${sgn(ch)}</td></tr>`});
+  $('outb').innerHTML=rows;
+  // history table
+  const R=RENTS[st.m][st.a];
+  let ht=`<thead><tr><th>Year</th>${T.map(t=>`<th>${TL[t]}</th>`).join('')}<th>Your mix</th><th>Vacancy</th><th>All CMAs</th></tr></thead><tbody>`;
+  yrs.forEach((y,i)=>{ht+=`<tr><td>${y}</td>${T.map(t=>`<td>${money(R[t][i])}</td>`).join('')}<td>${money(H[i])}</td><td>${hasV?pct(VAC[st.m][i]):'–'}</td><td>${pct(VAC['All CMAs'][i])}</td></tr>`});
+  $('htab').innerHTML=ht+'</tbody>';
+  renderAff(AF,Py0,N);
+  renderTier(AF,Py,Py0,A,N);
+  save();
+}
+
+function renderTier(AF,Py,Py0,A,N){
+  const pv=PROV[st.m];$('tier').value=st.tier||'';
+  const g=st.affg[pv]!=null?st.affg[pv]:AFD[pv];$('affg').value=g;
+  const tg=$('affgt');tg.textContent=st.affg[pv]!=null?'Yours':AFDT[pv];tg.className='tag'+(st.affg[pv]!=null?' y':pv==='SK'?' s':'');
+  $('aff27').checked=!!st.c27;$('cpi27').textContent=`${pct(CPI27[pv])} in ${PROVN[pv]}`;
+  $('affgn').textContent=pv==='AB'
+    ?`Two figures for Alberta: CMHC's permitted increase for 2027 is ${pct(CPI27.AB)}, and CAA's long-run figure from Alberta history since 1979 is ${pct(AFD.AB)}. CMHC sets the cap each year from CPI, so later years are not yet known.`
+    :`CMHC's permitted increase for Saskatchewan in 2027 is ${pct(CPI27.SK)}. The default carries it forward to later years as a SAMPLE placeholder; CMHC sets the cap each year.`;
+  const g27=st.c27?CPI27[pv]:g;
+  $('affgw').textContent=st.tier&&g27>CPI27[pv]?`Your 2027 increase of ${pct(g27)} is above CMHC's permitted ${pct(CPI27[pv])} for ${PROVN[pv]} in 2027. Tick the box above to use CMHC's figure for 2027.`:'';
+  let o='';
+  if(Py.tr&&N&&Py0.ok){
+    const r0=revOf(Py0,5,A.v[5]),r1=revOf(Py,5,A.v[5]);
+    o=`With the ${Py.tr.l} commitment, ${Py.kT} of ${Py.M} suites are held at or under ${money(AF.thr)} from 2026${AF.prov?` (${PROVN[pv]} figure)`:''} and rise ${st.c27&&CPI27[pv]!==g?`${pct(CPI27[pv])} in 2027, then ${pct(g)} a year`:`${pct(g)} a year`}. 2031 effective rent revenue is ${money(r1)}, ${money(r0-r1)} less than with every suite at market.`;
+  }else if(st.tier&&!Py0.ok)o='Enter rents for every suite type you include to run the commitment.';
+  $('mlio').textContent=o;
+}
+function renderAff(AF,Py,N){
+  $('affsrc').textContent=AF.prov
+    ?`CMHC publishes no median renter income for ${st.m} in its 2019 MLI Select table. CMHC says it may accept comparable centres or provincial data instead, so this uses ${PROVN[PROV[st.m]]}'s figure. Ask CMHC which figure it would apply to your building.`
+    :`CMHC MLI Select affordable rent for ${st.m}: 30% of the centre's 2019 median renter household income (CMHC table, 2019 data; MLI Select page published December 14, 2026).`;
+  $('affv').textContent=money(AF.thr)+' a month';
+  $('affl').textContent=`${AF.prov?PROVN[PROV[st.m]]+' (provincial)':st.m} median renter income ${money(AF.inc)} × 30% ÷ 12. The same line applies to every suite type.`;
+  // per-type rent now: own rent, else 2026 projection
+  const anyOwn=T.some(t=>st.own[t]>0&&(+st.n[t]||0));
+  $('affbh').textContent=anyOwn?'Rent now (yours, or 2026 projection)':'Rent, 2026 projection';
+  let rows='',units=[],miss=[];
+  for(const t of T){const n=+st.n[t]||0;if(!n)continue;
+    const L=Py.L[t];if(!L){miss.push(TL[t]);rows+=`<tr><td>${TL[t]}</td><td>${n}</td><td>–</td><td>No CMHC rent</td><td>–</td></tr>`;continue}
+    const now=L[0],d=now-AF.thr,u=d<=0;
+    for(let k=0;k<n;k++)units.push(now);
+    rows+=`<tr><td>${TL[t]}</td><td>${n}</td><td>${money(now)}</td><td class="${u?'u':'o'}">${u?'Under by '+money(-d):'Over by '+money(d)}</td><td>${money(L[5])} <span class="note">${L[5]<=AF.thr?'under':'over'}</span></td></tr>`}
+  $('affb').innerHTML=rows||'<tr><td colspan="5">Enter suites to run the check.</td></tr>';
+  const M=units.length;units.sort((a,b)=>a-b);
+  const under=units.filter(r=>r<=AF.thr).length;
+  const w=[];
+  if(M)w.push(`${under} of ${M} suites (${Math.round(under/M*100)}%) are at or under the line now.`);
+  if(miss.length)w.push(`${miss.join(' and ')} suites have no CMHC rent here and are left out of the count; enter your own rent to include them.`);
+  $('affw').textContent=w.join(' ');
+  const need=(p)=>{const k=Math.ceil(M*p/100-1e-9);let cost=0;for(let i=0;i<k;i++)cost+=Math.max(0,units[i]-AF.thr)*12;return {k,cost}};
+  const TR=[[50,40,10],[70,60,15],[100,80,25]];
+  $('tierb').innerHTML=M?TR.map(([pts,e,nc])=>{const a=need(e),b=need(nc);
+    return `<tr><td>${pts}</td><td>${e}% of units</td><td class="${a.cost===0?'y':''}">${a.k}</td><td>${a.cost===0?'None, already under':money(a.cost)}</td><td>${nc}% of units</td><td class="${b.cost===0?'y':''}">${b.k}</td><td>${b.cost===0?'None, already under':money(b.cost)}</td></tr>`}).join('')
+    :'<tr><td colspan="7">Enter suites to run the check.</td></tr>';
+}
+$('mkt').addEventListener('change',e=>{st.m=e.target.value;render()});
+$('tier').addEventListener('change',e=>{st.tier=e.target.value;render()});
+$('affg').addEventListener('change',e=>{const v=parseFloat(e.target.value),pv=PROV[st.m];if(isNaN(v))delete st.affg[pv];else st.affg[pv]=v;render()});
+$('aff27').addEventListener('change',e=>{st.c27=e.target.checked;render()});
+$('ast').addEventListener('change',e=>{st.a=e.target.value;render()});
+for(const t of T){
+  $('n_'+t).addEventListener('input',e=>{st.n[t]=Math.max(0,Math.round(+e.target.value||0));render()});
+  $('o_'+t).addEventListener('change',e=>{const v=+e.target.value;if(v>0)st.own[t]=v;else delete st.own[t];render()});
+}
+const ed=()=>(st.ed[st.m]=st.ed[st.m]||{r:{},v:{}});
+YP.forEach((y,i)=>{
+  $('r_'+i).addEventListener('change',e=>{const v=parseFloat(e.target.value);const E=ed();if(isNaN(v))delete E.r[i];else E.r[i]=v;render()});
+  $('v_'+i).addEventListener('change',e=>{const v=parseFloat(e.target.value);const E=ed();if(isNaN(v))delete E.v[i];else E.v[i]=Math.min(100,Math.max(0,v));render()});
+});
+$('allrb').addEventListener('click',()=>{const v=parseFloat($('allr').value);if(isNaN(v))return;const E=ed();YP.forEach((y,i)=>E.r[i]=v);render()});
+$('allvb').addEventListener('click',()=>{const v=parseFloat($('allv').value);if(isNaN(v))return;const E=ed();YP.forEach((y,i)=>E.v[i]=Math.min(100,Math.max(0,v)));render()});
+$('reset').addEventListener('click',()=>{delete st.ed[st.m];delete st.affg[PROV[st.m]];st.c27=true;render()});
+const ro=new ResizeObserver(()=>render());ro.observe($('rc'));
+const track=(n,p)=>{try{window.gtag&&window.gtag("event",n,Object.assign({tool:"rent_explorer"},p||{}))}catch(e){}};
+let engaged=false;document.addEventListener("change",e=>{const id=e.target&&e.target.id||"";if(!engaged){engaged=true;track("tool_engaged",{field:id})}if(id==="mkt")track("market_changed",{market:st.m});if(id==="tier")track("mli_tier_changed",{tier:st.tier||"none"})});
+render();track("tool_view");
+}
+</script>
+</body>
+</html>
